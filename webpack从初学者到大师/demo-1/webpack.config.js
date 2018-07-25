@@ -3,6 +3,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 const merge = require('webpack-merge');
 // const validate = require('webpack-validator');
+const parts = require('./libs/parts');
 
 const PATHS = {
     app: path.join(__dirname, 'app'),
@@ -39,7 +40,8 @@ const common = {
         new HtmlWebpackPlugin({
             title: 'Webpack demo'
         })
-    ]
+    ],
+    mode: 'production'
 };
 
 var config;
@@ -47,10 +49,18 @@ var config;
 // Detect how npm is run and branch based on that
 switch(process.env.npm_lifecycle_event) {
     case 'build':
-        config = merge(common, {});
+        config = merge(common,
+            parts.setupCSS(PATHS.app)
+            );
         break;
     default:
-        config = merge(common, {});
+        config = merge(common,
+            parts.setupCSS(PATHS.app),
+            parts.devServer({
+                host: process.env.HOST,
+                port: process.env.PORT
+            })
+        );
 }
 
 module.exports = config;
